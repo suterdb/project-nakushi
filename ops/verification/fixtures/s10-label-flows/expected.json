@@ -1,0 +1,6 @@
+{
+  "_why": "Flows 1-2 are feature labels without a data step or concrete output; flow 3 is system-triggered but never reaches anything a user sees. The widened v2 criterion must still fail this.",
+  "current_stage_offline": "S00",
+  "auto": {"S10.flows-max-3": "pass"},
+  "llm": {"S10.flows-shape": "fail"}
+}

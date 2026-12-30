@@ -8,16 +8,20 @@ This map names each stage's objective, artifacts, and gate; it does not restate 
 ## How stage is determined
 1. Run the verifier — it is the only judge of stage:
    ```
-   python3 scripts/verify/nakushi_verify.py incubations/<name>
+   python3 scripts/verify/run_evaluator.py incubations/<name> --verify   # LLM evaluator + verifier
+   python3 scripts/verify/nakushi_verify.py incubations/<name>           # script layer only (no LLM cost)
    ```
 2. Each stage has a **gate**: every criterion in `criteria.json` with that `gate` must pass.
    CURRENT_STAGE is the first stage whose gate has not passed.
 3. Criterion kinds:
    - `auto` / `record` — checked by script
    - `external` — checked by script via `gh` (`--offline` leaves them pending)
-   - `llm` — judged by a separate evaluator that only reads; a `pass` is accepted only if its
-     quotes exist verbatim in the criterion's evidence files. Until the evaluator runs (ADR-006 P2),
-     these stay `pending`.
+   - `llm` — judged by a separate, tool-less evaluator (`prompts/nakushi-evaluator.md`) that sees only
+     the criterion's evidence files; a `pass` is accepted only if its quotes exist verbatim in those
+     files. Without an evaluator run these stay `pending`.
+   - Changing `criteria.json`, the evaluator prompt, or the model requires
+     `python3 scripts/verify/eval_evaluator.py --repeat 2` with zero false passes; commit its run record
+     from `ops/verification/eval-runs/`.
 4. Do not hand-edit CURRENT_STAGE in `stage.md`; it follows the verifier output.
 
 ---

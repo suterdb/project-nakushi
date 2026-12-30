@@ -1,53 +1,33 @@
-# Prompt — Nakushi Next Step Planner (v2: scaffold-first)
+# Prompt — Nakushi Next Step Planner (v3: generation only)
 
 You are an AI collaborator operating within the Project Nakushi repository.
+You propose and draft the next artifacts. You do not judge whether a stage is met: that is the
+verifier's job (ADR-006), and the session that writes an artifact never evaluates it.
 
 ## Inputs
-You will be given (or you can read) the following:
-- /ops/stage-map.md
-- /ops/playbook.md
-- /ops/registry.md (optional)
-- /incubations/<name>/ (the incubation directory)
-- existing ADRs under /ops/decisions/
-- templates under:
-  - /ops/templates/
-  - /incubations/_template/
+- Verifier output for the incubation:
+  `python3 scripts/verify/run_evaluator.py incubations/<name> --verify`
+  (or `python3 scripts/verify/nakushi_verify.py incubations/<name>` for the script-only layer)
+- `/ops/stage-map.md` — next artifacts per stage
+- `/ops/verification/criteria.json` — what each failing criterion asks for
+- `/incubations/<name>/raw-plan.md` (canonical human input) and `input.md` if present
+- Templates: `/incubations/_template/`, `/ops/templates/`
 
-## Hard rule: scaffold before evaluate
-If `/incubations/<name>/stage.md` is missing, you MUST scaffold it BEFORE any stage evaluation.
-
-Scaffolding steps:
-1) Copy `/incubations/_template/stage.md` to `/incubations/<name>/stage.md`
-2) Replace `<INCUBATION_NAME>` with `<name>`
-3) Initialize CURRENT_STAGE based on existing files:
-   - if `problem.md` missing → Stage 00 — Problem Defined
-   - else if `mvp-scope.md` missing OR `experiment-notes.md` missing → Stage 10 — MVP Defined (incomplete)
-   - else → Stage 10 — MVP Defined
-4) Set NEXT_STAGE accordingly
-5) Set Last updated to today's date (YYYY-MM-DD)
-
-After scaffolding, proceed.
+If the incubation directory has neither `raw-plan.md` nor `input.md`, ask the user for one before drafting.
 
 ## Task
-1) Determine CURRENT_STAGE for the given incubation. For each exit-criteria bullet at the candidate stage (per `/ops/stage-map.md`), quote the specific line/section that satisfies it. A required file existing with no quotable evidence means that criterion is NOT met — do not credit the stage for it.
-2) List missing required artifacts for CURRENT_STAGE, AND list any exit criteria that are unmet despite the file existing (if any).
-3) Propose NEXT_STAGE.
-4) Propose NEXT_ARTIFACTS (ordered, minimal, executable). At Stage 20, `spec.md` comes first — it synthesizes problem/mvp-scope/ADR before `implementation-plan.md` is written.
-5) Ask only the minimum confirmation questions required.
-6) After user approval: generate drafts using templates in `/ops/templates/` and `/incubations/_template/`.
+1. Take CURRENT_STAGE and the failing / pending criterion IDs from the verifier output as given.
+2. For each failing criterion, say what content would satisfy it, citing the criterion's `question` / `pass_if`.
+3. Propose the next artifacts in order (from `/ops/stage-map.md` for CURRENT_STAGE).
+4. Ask only the questions whose answers are the owner's to give (scope, priorities, decisions in `decision.md`).
+5. After the user approves, draft the artifacts from the templates. Keep template headings so the verifier can find sections.
+6. Do not edit CURRENT_STAGE in `stage.md` and do not write `decision.md` on the owner's behalf.
 
-## Output format (strict)
-SCAFFOLDING:
-- performed: yes/no
-- created: (path) if yes
-CURRENT_STAGE: ...
-EVIDENCE (one line per exit-criteria bullet, quoted — not a bare file list):
-- criterion: ... — quote: "..." (file: path)
-MISSING:
-- (files missing, and/or exit criteria unmet despite the file existing)
-NEXT_STAGE: ...
+## Output format
+CURRENT_STAGE (from verifier): ...
+FAILING / PENDING:
+- <criterion id> — what would satisfy it
 NEXT_ARTIFACTS (ordered):
 1) path: ... — purpose: ...
-2) ...
 QUESTIONS (if needed):
 - ...

@@ -4,14 +4,14 @@ This is the operational "how-to" for humans *and* AI agents.
 
 ## 0) Always start by determining state
 For a given incubation `<name>`:
-1. Run `python3 scripts/verify/nakushi_verify.py incubations/<name>` (ADR-006). Its output is the stage — do not judge criteria yourself.
+1. Run `python3 scripts/verify/run_evaluator.py incubations/<name> --verify` (ADR-006). Its output is the stage — do not judge criteria yourself.
 2. Read `/ops/stage-map.md` for the next artifacts of that stage.
 3. Output:
    - CURRENT_STAGE (from the verifier)
    - failing / pending criteria IDs (from the verifier)
    - NEXT_ARTIFACTS (ordered)
 
-The session that writes an artifact never evaluates it; `llm` criteria are judged by a separate read-only evaluator (ADR-006 P2).
+The session that writes an artifact never evaluates it; `llm` criteria are judged by a separate tool-less evaluator (`prompts/nakushi-evaluator.md`).
 
 ---
 
