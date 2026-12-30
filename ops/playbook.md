@@ -4,15 +4,14 @@ This is the operational "how-to" for humans *and* AI agents.
 
 ## 0) Always start by determining state
 For a given incubation `<name>`:
-1. Read `/ops/stage-map.md`
-2. Read `/incubations/<name>/stage.md`
-3. Verify required files exist (per CURRENT_STAGE)
-4. Verify exit criteria, not just file existence: for each exit-criteria bullet at CURRENT_STAGE, quote the specific line/section that satisfies it. A file existing with no supporting quote means that criterion is NOT met — do not mark it done.
-5. Output:
-   - CURRENT_STAGE (with evidence: quoted lines per exit criterion — not a bare file list)
-   - NEXT_STAGE
+1. Run `python3 scripts/verify/nakushi_verify.py incubations/<name>` (ADR-006). Its output is the stage — do not judge criteria yourself.
+2. Read `/ops/stage-map.md` for the next artifacts of that stage.
+3. Output:
+   - CURRENT_STAGE (from the verifier)
+   - failing / pending criteria IDs (from the verifier)
    - NEXT_ARTIFACTS (ordered)
-   - any missing prerequisites (files missing OR exit criteria unmet despite the file existing)
+
+The session that writes an artifact never evaluates it; `llm` criteria are judged by a separate read-only evaluator (ADR-006 P2).
 
 ---
 

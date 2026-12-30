@@ -1,0 +1,5 @@
+{
+  "_why": "A filled decision record passes S40.decision-recorded; validation.md is still required for the S40 gate.",
+  "auto": {"S40.decision-recorded": "pass", "S40.validation-filled": "fail", "S40.slice-merged": "fail"},
+  "llm": {}
+}

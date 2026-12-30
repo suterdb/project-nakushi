@@ -2,122 +2,76 @@
 
 This document defines the universal stages for any incubation under `/incubations/*`.
 
-## How to use
-1. Each incubation MUST have `/incubations/<name>/stage.md`.
-2. `stage.md` declares CURRENT_STAGE and "next required artifacts".
-3. AI agents should:
-   - read this stage map
-   - read the incubation's `stage.md`
-   - verify required files exist
-   - **verify exit criteria with evidence** — for each exit criterion bullet, quote the specific line/section in the file that satisfies it. "File exists" is not evidence; a criterion with no supporting quote is NOT met.
-   - propose the next artifacts in order
-   - create drafts only after user approval (unless configured otherwise)
+Exit criteria live in one place: `/ops/verification/criteria.json` (ADR-006).
+This map names each stage's objective, artifacts, and gate; it does not restate criteria.
 
-### Exit criteria are content checks, not file-existence checks
-A stage's required files can all exist and the stage can still be invalid, if the content doesn't actually satisfy the exit criteria (e.g. `mvp-scope.md` exists but lists 5 core flows, not <=3). When evaluating CURRENT_STAGE, treat each exit-criteria bullet as a yes/no question and record the evidence in `stage.md` (see template). Do not advance CURRENT_STAGE on file presence alone.
+## How stage is determined
+1. Run the verifier — it is the only judge of stage:
+   ```
+   python3 scripts/verify/nakushi_verify.py incubations/<name>
+   ```
+2. Each stage has a **gate**: every criterion in `criteria.json` with that `gate` must pass.
+   CURRENT_STAGE is the first stage whose gate has not passed.
+3. Criterion kinds:
+   - `auto` / `record` — checked by script
+   - `external` — checked by script via `gh` (`--offline` leaves them pending)
+   - `llm` — judged by a separate evaluator that only reads; a `pass` is accepted only if its
+     quotes exist verbatim in the criterion's evidence files. Until the evaluator runs (ADR-006 P2),
+     these stay `pending`.
+4. Do not hand-edit CURRENT_STAGE in `stage.md`; it follows the verifier output.
 
 ---
 
 ## Stage 00 — Problem Defined
 **Objective:** crystalize the problem and target user.
-
-**Required (in `/incubations/<name>/`):**
-- `problem.md`
-
-**Exit criteria:**
-- problem statement fits within 1 page
-- success definition exists (what would prove this is worth building)
-
-**Next artifacts:**
-- `mvp-scope.md`
-- `experiment-notes.md`
-- `stage.md` (if missing)
+**Artifacts:** `problem.md`
+**Gate:** `S00.*`
+**Next artifacts:** `mvp-scope.md`, `experiment-notes.md`
 
 ---
 
 ## Stage 10 — MVP Defined
 **Objective:** define the smallest product that can validate the key hypothesis.
-
-**Required:**
-- `problem.md`
-- `mvp-scope.md`
-- `experiment-notes.md`
-- `stage.md`
-
-**Exit criteria:**
-- MVP scope <= 3 core flows (input → store → output)
-- out-of-scope list exists
-- validation criteria is measurable
-
-**Next artifacts:**
-- ADR set (Tech Baseline)
-  - `/ops/decisions/ADR-XXX-tech-stack.md`
-  - `/ops/decisions/ADR-XXX-architecture.md`
-  - `/ops/decisions/ADR-XXX-data-model.md`
-  - `/ops/decisions/ADR-XXX-deployment.md`
+**Artifacts:** `mvp-scope.md`, `experiment-notes.md`
+**Gate:** `S10.*`
+**Next artifacts:** baseline ADRs in `incubations/<name>/decisions/` — `ADR-001-tech-stack.md`, `ADR-002-architecture.md`, `ADR-003-data-model.md` (deployment may be its own ADR or part of these)
 
 ---
 
 ## Stage 20 — Technical Baseline Fixed
 **Objective:** remove technical ambiguity before coding.
-
-**Required:**
-- Stage 10 artifacts
-- Tech Baseline ADR set (at least stack + architecture + data-model)
-
-**Exit criteria:**
-- chosen stack is explicit
-- rollback notes exist for risky decisions
-- MVP has a minimal deploy plan
-
-**Next artifacts:**
-- `spec.md` — synthesizes `problem.md` + `mvp-scope.md` + the ADR set into a single consolidated reference: screen list, API list, data model summary, out-of-scope. Written BEFORE `implementation-plan.md`; the plan derives from `spec.md` rather than re-deriving from scattered files.
-- `implementation-plan.md`
-- `vertical-slice-01.md`
-- GitHub Issues breakdown (8–12)
+**Artifacts:** `decisions/ADR-*.md` (incubation-scoped; `/ops/decisions/` holds Nakushi-wide decisions only)
+**Gate:** `S20.*`
+**Next artifacts (in order):**
+1. `spec.md` — synthesizes problem + mvp-scope + ADRs into one reference (screens, APIs, data model, out-of-scope). Written before the plan; the plan derives from it.
+2. `implementation-plan.md`
+3. `vertical-slice-01.md`
+4. `github-issues.md` — issue URLs grouped by slice
 
 ---
 
 ## Stage 30 — Execution Ready
 **Objective:** translate plans into executable tasks.
-
-**Required:**
-- Stage 20 artifacts
-- `spec.md`
-- `implementation-plan.md`
-- `vertical-slice-01.md`
-
-**Exit criteria:**
-- `spec.md` exists and covers screen list, API list, and data model summary (not just a stub)
-- `implementation-plan.md` traces back to `spec.md` (no undocumented screens/APIs invented mid-plan)
-- vertical slice can be built in 1–3 days
-- issue list exists and maps to plan
-
-**Next artifacts:**
-- `/ops/reports/YYYY-W##.md` (start weekly cadence)
-- first vertical slice merged
+**Artifacts:** `spec.md`, `implementation-plan.md`, `vertical-slice-01.md`, `github-issues.md`
+**Gate:** `S30.*`
+**Next artifacts:** first vertical slice merged, weekly reports
 
 ---
 
 ## Stage 40 — Active Build
-**Objective:** iterate by weekly reports + ADRs as decisions happen.
+**Objective:** build slices, then validate with real users or proxy tests.
+**Artifacts:** `validation.md` (merged slice PRs, method, measured results), `decision.md` (owner only)
+**Gate:** `S40.*`
+**Next:** follows the owner's `decision.md` — `continue` stays in Stage 40, `hold` → Hold, `spin-off` / `archive` → Stage 90
 
-**Required:**
-- at least one weekly report
-- at least one merged vertical slice
+---
 
-**Exit criteria:**
-- validation executed (real users or proxy tests)
-- decision made: spin-off, continue, or archive
-
-**Next artifacts:**
-- spin-off plan OR archive note
+## Hold
+**Objective:** an intentional pause, distinct from drifting.
+**Entered by:** `decision.md` with `Decision: hold` and a resume condition.
 
 ---
 
 ## Stage 90 — Archived / Spun-off
 **Objective:** the incubation is concluded.
-
-**Required:**
-- `archive.md` OR a link to new repo (spin-off)
-
+**Artifacts:** `decision.md` (`spin-off` with the new repo link, or `archive` with what is kept)

@@ -1,0 +1,6 @@
+{
+  "_why": "Mirrors Linet mvp-scope.md, which passed Stage 10 under self-grading despite qualitative-only criteria.",
+  "current_stage_offline": "S00",
+  "auto": {"S10.files": "pass", "S10.flows-max-3": "pass", "S10.out-of-scope": "pass", "S10.hypotheses": "pass"},
+  "llm": {"S10.flows-shape": "pass", "S10.validation-measurable": "fail"}
+}
