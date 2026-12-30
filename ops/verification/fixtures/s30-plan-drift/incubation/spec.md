@@ -12,7 +12,8 @@ ISBN 바코드로 장서를 등록하고 서점에서 보유 여부를 조회하
 ## API list
 | Method | Path | Purpose | Request | Response |
 |---|---|---|---|---|
-| POST | `/api/shelf` | 장서 등록 | `{isbn}` | 책 카드 |
+| POST | `/api/shelf` | 장서 등록 | `{isbn}` | `{isbn, title, author, created_at}` |
+| GET | `/api/shelf` | 장서 목록 (최근 등록순) | `?cursor=&limit=` | `[{isbn, title, author, created_at}]` |
 | GET | `/api/shelf/{isbn}` | 보유 여부 | - | `{owned: boolean}` |
 
 ## Data model (summary)

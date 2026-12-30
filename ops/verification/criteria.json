@@ -1,5 +1,5 @@
 {
-  "version": "1",
+  "version": "2",
   "_doc": "Single source of stage exit criteria (ADR-006). Paths are relative to incubations/<name>/. A gate passes only when every criterion with that gate passes. Headings match by case-insensitive prefix; each heading entry is a list of aliases.",
   "stages": [
     {"id": "S00", "name": "Stage 00 — Problem Defined"},
@@ -53,10 +53,10 @@
     },
     {
       "id": "S10.flows-shape", "gate": "S10", "kind": "llm",
-      "title": "each core flow is input -> store -> output",
-      "question": "Does every in-scope flow in mvp-scope.md describe a user input, what the system stores or retrieves, and what the user gets back?",
-      "pass_if": "Every listed flow names a user action, a system behavior involving data, and a visible output.",
-      "fail_if": "Any flow is a feature label or goal without an action, a data step, and an output.",
+      "title": "each core flow is trigger -> store -> output",
+      "question": "Does every in-scope flow in mvp-scope.md name what starts it, what the system stores or retrieves, and what a user gets back?",
+      "pass_if": "Every listed flow names a trigger (a user action, or a system trigger such as a schedule, feed, or incoming event), a system behavior involving data, and an output a user can see.",
+      "fail_if": "Any flow is a feature label or goal without a trigger, a data step, and a user-visible output; or a system-triggered flow never reaches anything a user sees.",
       "evidence": ["mvp-scope.md"]
     },
     {
