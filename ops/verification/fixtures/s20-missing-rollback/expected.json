@@ -1,0 +1,6 @@
+{
+  "_why": "ADR-002 has no Rollback Plan; ADR-003 has only the template hint.",
+  "current_stage_offline": "S00",
+  "auto": {"S20.adr-set": "pass", "S20.rollback-present": "fail"},
+  "llm": {"S20.stack-explicit": "pass", "S20.deploy-plan": "pass", "S20.rollback-actionable": "fail"}
+}

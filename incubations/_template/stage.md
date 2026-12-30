@@ -3,13 +3,11 @@
 CURRENT_STAGE: Stage 00 — Problem Defined
 NEXT_STAGE: Stage 10 — MVP Defined
 
-## Required files (per current stage)
-- [ ] problem.md
+<!-- CURRENT_STAGE / NEXT_STAGE follow the verifier output (ADR-006); do not judge them by hand.
+     python3 scripts/verify/nakushi_verify.py incubations/<INCUBATION_NAME> -->
 
-## Exit criteria check (per current stage)
-<!-- One line per exit-criteria bullet from /ops/stage-map.md for CURRENT_STAGE.
-     "File exists" is not evidence — quote the line/section that satisfies it. -->
-- [ ] <criterion from stage-map.md> — evidence: "<quoted line>" (file: path)
+## Gate status (from verifier)
+- (paste failing / pending criterion IDs)
 
 ## Next artifacts (ordered)
 - [ ] mvp-scope.md

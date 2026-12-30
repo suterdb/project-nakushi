@@ -1,0 +1,5 @@
+{
+  "_why": "The plan adds POST /api/shelf/{isbn}/rating, which spec.md never defines.",
+  "auto": {"S30.spec-sections": "pass", "S30.plan-traces-spec": "fail", "S30.slice-apis": "pass", "S30.files": "fail"},
+  "llm": {"S30.spec-standalone": "pass"}
+}

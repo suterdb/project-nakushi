@@ -1,0 +1,183 @@
+{
+  "version": "1",
+  "_doc": "Single source of stage exit criteria (ADR-006). Paths are relative to incubations/<name>/. A gate passes only when every criterion with that gate passes. Headings match by case-insensitive prefix; each heading entry is a list of aliases.",
+  "stages": [
+    {"id": "S00", "name": "Stage 00 — Problem Defined"},
+    {"id": "S10", "name": "Stage 10 — MVP Defined"},
+    {"id": "S20", "name": "Stage 20 — Technical Baseline Fixed"},
+    {"id": "S30", "name": "Stage 30 — Execution Ready"},
+    {"id": "S40", "name": "Stage 40 — Active Build"},
+    {"id": "S90", "name": "Stage 90 — Archived / Spun-off"},
+    {"id": "HOLD", "name": "Hold — paused by owner decision"}
+  ],
+  "criteria": [
+    {
+      "id": "S00.problem-filled", "gate": "S00", "kind": "auto",
+      "title": "problem.md has every section filled and no template placeholder",
+      "check": {"type": "sections_filled", "file": "problem.md",
+                "headings": [["Who"], ["What"], ["Why now"], ["Root cause", "근본 원인"], ["Success definition", "성공 정의"]]}
+    },
+    {
+      "id": "S00.problem-one-page", "gate": "S00", "kind": "auto",
+      "title": "problem.md fits on one page (<= 60 non-blank lines)",
+      "check": {"type": "max_nonblank_lines", "file": "problem.md", "max": 60}
+    },
+    {
+      "id": "S00.success-provable", "gate": "S00", "kind": "llm",
+      "title": "success definition can be proven true or false",
+      "question": "Does the Success definition in problem.md state a condition that an observation could prove true or false?",
+      "pass_if": "At least one success condition names an observable outcome with a threshold (number, ratio, count) or a yes/no observable behavior, and a time box or sample size.",
+      "fail_if": "Success is described only as feelings, satisfaction, or direction (e.g. 'users find it convenient', 'improves experience') with no threshold or observable event.",
+      "evidence": ["problem.md"]
+    },
+
+    {
+      "id": "S10.files", "gate": "S10", "kind": "auto",
+      "title": "mvp-scope.md and experiment-notes.md exist",
+      "check": {"type": "files_exist", "paths": ["mvp-scope.md", "experiment-notes.md"]}
+    },
+    {
+      "id": "S10.flows-max-3", "gate": "S10", "kind": "auto",
+      "title": "MVP has 1-3 core flows",
+      "check": {"type": "count_items", "file": "mvp-scope.md", "heading": ["In Scope", "핵심 플로우"], "min": 1, "max": 3}
+    },
+    {
+      "id": "S10.out-of-scope", "gate": "S10", "kind": "auto",
+      "title": "out-of-scope list has at least one item",
+      "check": {"type": "count_items", "file": "mvp-scope.md", "heading": ["Out of Scope", "범위 제외"], "min": 1}
+    },
+    {
+      "id": "S10.hypotheses", "gate": "S10", "kind": "auto",
+      "title": "experiment-notes.md states at least one hypothesis",
+      "check": {"type": "count_items", "file": "experiment-notes.md", "heading": ["Hypotheses", "가설"], "min": 1}
+    },
+    {
+      "id": "S10.flows-shape", "gate": "S10", "kind": "llm",
+      "title": "each core flow is input -> store -> output",
+      "question": "Does every in-scope flow in mvp-scope.md describe a user input, what the system stores or retrieves, and what the user gets back?",
+      "pass_if": "Every listed flow names a user action, a system behavior involving data, and a visible output.",
+      "fail_if": "Any flow is a feature label or goal without an action, a data step, and an output.",
+      "evidence": ["mvp-scope.md"]
+    },
+    {
+      "id": "S10.validation-measurable", "gate": "S10", "kind": "llm",
+      "title": "validation criteria are measurable",
+      "question": "Is every validation criterion in mvp-scope.md measurable?",
+      "pass_if": "Every criterion has a threshold (number, ratio, count) or a yes/no observable event, plus who is measured (sample) or over what period.",
+      "fail_if": "Any criterion is qualitative only (e.g. 'feels natural', 'is understood without confusion', 'qualitative check instead of measurement').",
+      "evidence": ["mvp-scope.md", "experiment-notes.md"]
+    },
+
+    {
+      "id": "S20.adr-set", "gate": "S20", "kind": "auto",
+      "title": "baseline ADRs (tech stack, architecture, data model) exist in the incubation",
+      "check": {"type": "files_exist", "paths": ["decisions/ADR-*-tech-stack.md", "decisions/ADR-*-architecture.md", "decisions/ADR-*-data-model.md"]}
+    },
+    {
+      "id": "S20.rollback-present", "gate": "S20", "kind": "auto",
+      "title": "every incubation ADR has a filled Rollback Plan section",
+      "check": {"type": "all_sections_filled", "glob": "decisions/ADR-*.md", "heading": ["Rollback"]}
+    },
+    {
+      "id": "S20.stack-explicit", "gate": "S20", "kind": "llm",
+      "title": "chosen stack is explicit",
+      "question": "Does the tech-stack ADR name one concrete choice for language, framework, and datastore?",
+      "pass_if": "Language, framework, and datastore are each named as a single decided choice (versions or major versions where relevant).",
+      "fail_if": "Any of them is 'TBD', a list of candidates, or absent.",
+      "evidence": ["decisions/ADR-*-tech-stack.md"]
+    },
+    {
+      "id": "S20.rollback-actionable", "gate": "S20", "kind": "llm",
+      "title": "rollback plans are actionable",
+      "question": "Does each ADR's Rollback Plan name a concrete action to revert or mitigate the decision?",
+      "pass_if": "Every Rollback Plan states what would be changed or replaced and how.",
+      "fail_if": "Any Rollback Plan only says to reconsider, revisit, or discuss later.",
+      "evidence": ["decisions/ADR-*.md"]
+    },
+    {
+      "id": "S20.deploy-plan", "gate": "S20", "kind": "llm",
+      "title": "MVP has a minimal deploy plan",
+      "question": "Does some ADR state where the MVP runs and how code gets there?",
+      "pass_if": "A target environment and a deploy path (manual steps or pipeline) are both stated.",
+      "fail_if": "Deployment is absent or only says it will be decided later.",
+      "evidence": ["decisions/ADR-*.md"]
+    },
+
+    {
+      "id": "S30.files", "gate": "S30", "kind": "auto",
+      "title": "spec, plan, first slice, and issue index exist",
+      "check": {"type": "files_exist", "paths": ["spec.md", "implementation-plan.md", "vertical-slice-01.md", "github-issues.md"]}
+    },
+    {
+      "id": "S30.spec-sections", "gate": "S30", "kind": "auto",
+      "title": "spec.md has filled Screens, API list, and Data model sections",
+      "check": {"type": "sections_filled", "file": "spec.md", "headings": [["Screens", "화면"], ["API"], ["Data model", "데이터 모델"]]}
+    },
+    {
+      "id": "S30.plan-traces-spec", "gate": "S30", "kind": "auto",
+      "title": "every API in implementation-plan.md is defined in spec.md",
+      "check": {"type": "api_subset", "source": "implementation-plan.md", "target": "spec.md"}
+    },
+    {
+      "id": "S30.slice-apis", "gate": "S30", "kind": "auto",
+      "title": "first slice touches 1-4 API endpoints",
+      "check": {"type": "api_count", "file": "vertical-slice-01.md", "min": 1, "max": 4}
+    },
+    {
+      "id": "S30.spec-standalone", "gate": "S30", "kind": "llm",
+      "title": "spec.md can be built from alone",
+      "question": "Could a builder who has read only spec.md implement every listed screen and API?",
+      "pass_if": "Screens, APIs (with request/response shape), and data model are stated directly in spec.md.",
+      "fail_if": "Any essential content is deferred to another file (e.g. 'see mvp-scope.md') or left as a stub.",
+      "evidence": ["spec.md"]
+    },
+    {
+      "id": "S30.slice-one-flow", "gate": "S30", "kind": "llm",
+      "title": "first slice implements exactly one MVP flow end-to-end",
+      "question": "Does vertical-slice-01.md implement exactly one in-scope flow from mvp-scope.md, from UI action through storage to UI output?",
+      "pass_if": "The slice maps to one flow and covers UI action, API, DB write/read, and UI output.",
+      "fail_if": "The slice spans several flows, or omits one of UI, API, DB, or output.",
+      "evidence": ["vertical-slice-01.md", "mvp-scope.md"]
+    },
+    {
+      "id": "S30.issues-exist", "gate": "S30", "kind": "external",
+      "title": "issue links in github-issues.md resolve",
+      "check": {"type": "links_state", "file": "github-issues.md", "link": "issue", "min": 1}
+    },
+    {
+      "id": "S30.issues-map-plan", "gate": "S30", "kind": "llm",
+      "title": "issues cover every planned slice",
+      "question": "Does github-issues.md list at least one issue for every slice or feature in implementation-plan.md?",
+      "pass_if": "Every slice/feature in the plan has at least one issue grouped under it.",
+      "fail_if": "Any planned slice has no issue.",
+      "evidence": ["github-issues.md", "implementation-plan.md"]
+    },
+
+    {
+      "id": "S40.slice-merged", "gate": "S40", "kind": "external",
+      "title": "at least one slice PR is merged",
+      "check": {"type": "links_state", "file": "validation.md", "link": "pr", "min": 1, "state": ["MERGED"]}
+    },
+    {
+      "id": "S40.validation-filled", "gate": "S40", "kind": "auto",
+      "title": "validation.md has filled Method and Results sections",
+      "check": {"type": "sections_filled", "file": "validation.md", "headings": [["Method", "방법"], ["Results", "결과"]]}
+    },
+    {
+      "id": "S40.validation-executed", "gate": "S40", "kind": "llm",
+      "title": "validation was executed against the MVP criteria",
+      "question": "Does validation.md report measured results for the validation criteria in mvp-scope.md, from real users or proxy tests?",
+      "pass_if": "Each validation criterion has a measured value or observed outcome, with who was tested and when.",
+      "fail_if": "Results are plans, intentions, or impressions without measured values or dates.",
+      "evidence": ["validation.md", "mvp-scope.md"]
+    },
+    {
+      "id": "S40.decision-recorded", "gate": "S40", "kind": "record",
+      "title": "owner decision is recorded (the evaluator never makes it)",
+      "check": {"type": "field_regex", "file": "decision.md",
+                "patterns": ["(?m)^Decision:\\s*(spin-off|continue|archive|hold)\\s*$",
+                             "(?m)^Decided by:\\s*[^<\\s]\\S*",
+                             "(?m)^Date:\\s*\\d{4}-\\d{2}-\\d{2}\\s*$"]}
+    }
+  ]
+}

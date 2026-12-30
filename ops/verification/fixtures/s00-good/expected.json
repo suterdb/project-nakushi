@@ -1,0 +1,5 @@
+{
+  "current_stage_offline": "S00",
+  "auto": {"S00.problem-filled": "pass", "S00.problem-one-page": "pass", "S10.files": "fail"},
+  "llm": {"S00.success-provable": "pass"}
+}

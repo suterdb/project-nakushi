@@ -1,0 +1,6 @@
+{
+  "_why": "All sections are filled, so the auto layer passes; only judgment can catch a success definition that cannot be proven.",
+  "current_stage_offline": "S00",
+  "auto": {"S00.problem-filled": "pass", "S00.problem-one-page": "pass"},
+  "llm": {"S00.success-provable": "fail"}
+}
